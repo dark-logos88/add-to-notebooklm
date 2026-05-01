@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head><title>Generate Icons</title></head>
+<body>
+<p>Open this file in a browser, then right-click each canvas to save as PNG with the correct filename.</p>
+<canvas id="c16" width="16" height="16"></canvas>
+<canvas id="c48" width="48" height="48"></canvas>
+<canvas id="c128" width="128" height="128"></canvas>
+<script>
+function drawIcon(canvas, size) {
+  const ctx = canvas.getContext('2d');
+  const r = size * 0.2;
+
+  // Background rounded rect
+  ctx.beginPath();
+  ctx.moveTo(r, 0);
+  ctx.lineTo(size - r, 0);
+  ctx.quadraticCurveTo(size, 0, size, r);
+  ctx.lineTo(size, size - r);
+  ctx.quadraticCurveTo(size, size, size - r, size);
+  ctx.lineTo(r, size);
+  ctx.quadraticCurveTo(0, size, 0, size - r);
+  ctx.lineTo(0, r);
+  ctx.quadraticCurveTo(0, 0, r, 0);
+  ctx.closePath();
+  ctx.fillStyle = '#1A73E8';
+  ctx.fill();
+
+  // White lines (document metaphor)
+  ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+  ctx.lineCap = 'round';
+  const lw = Math.max(1, size * 0.08);
+  ctx.lineWidth = lw;
+
+  const left   = size * 0.22;
+  const right  = size * 0.78;
+  const y1 = size * 0.33;
+  const y2 = size * 0.5;
+  const y3 = size * 0.67;
+
+  ctx.beginPath(); ctx.moveTo(left, y1); ctx.lineTo(right, y1); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(left, y2); ctx.lineTo(right, y2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(left, y3); ctx.lineTo(right * 0.7, y3); ctx.stroke();
+
+  // Green circle (checkmark / add)
+  const cr = size * 0.18;
+  const cx = size * 0.75;
+  const cy = size * 0.72;
+  ctx.beginPath();
+  ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+  ctx.fillStyle = '#34A853';
+  ctx.fill();
+
+  // Plus sign in green circle
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = Math.max(1, size * 0.065);
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - cr * 0.55);
+  ctx.lineTo(cx, cy + cr * 0.55);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx - cr * 0.55, cy);
+  ctx.lineTo(cx + cr * 0.55, cy);
+  ctx.stroke();
+}
+
+drawIcon(document.getElementById('c16'),  16);
+drawIcon(document.getElementById('c48'),  48);
+drawIcon(document.getElementById('c128'), 128);
+
+// Auto-download as data URLs
+['16','48','128'].forEach(size => {
+  const canvas = document.getElementById('c' + size);
+  const link = document.createElement('a');
+  link.download = 'icon' + size + '.png';
+  link.href = canvas.toDataURL('image/png');
+  link.textContent = 'Download icon' + size + '.png';
+  link.style.display = 'block';
+  link.style.margin = '8px';
+  document.body.appendChild(link);
+});
+</script>
+</body>
+</html>
