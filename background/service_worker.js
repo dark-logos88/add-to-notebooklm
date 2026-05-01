@@ -35,37 +35,28 @@ async function handleMessage(msg, sender) {
 // ─── Auth / Account ───────────────────────────────────────────────────────
 async function getAccount() {
   return new Promise(resolve => {
-    chrome.identity.getAuthToken({ interactive: false }, token => {
-      if (chrome.runtime.lastError || !token) {
+    chrome.identity.getProfileUserInfo({ accountStatus: 'ANY' }, userInfo => {
+      if (chrome.runtime.lastError || !userInfo || !userInfo.email) {
         resolve({ email: null });
         return;
       }
-      fetchUserInfo(token).then(resolve).catch(() => resolve({ email: null }));
+      resolve({ email: userInfo.email, name: userInfo.email.split('@')[0] });
     });
   });
 }
 
 async function signIn() {
-  return new Promise(resolve => {
-    chrome.identity.getAuthToken({ interactive: true }, token => {
-      if (chrome.runtime.lastError || !token) {
-        resolve({ success: false, error: chrome.runtime.lastError?.message || 'Auth failed' });
-        return;
-      }
-      fetchUserInfo(token).then(info => resolve({ success: true, ...info }))
-        .catch(e => resolve({ success: false, error: e.message }));
-    });
-  });
-}
-
-async function fetchUserInfo(token) {
-  const resp = await fetch(
-    'https://www.googleapis.com/oauth2/v2/userinfo',
-    { headers: { Authorization: `Bearer ${token}` } }
-  );
-  if (!resp.ok) throw new Error('Failed to fetch user info');
-  const data = await resp.json();
-  return { email: data.email, name: data.name, picture: data.picture };
+  // Open NotebookLM — user is already signed in via Chrome
+  // We just need to open the page so they can authenticate if needed
+  try {
+    const tab = await getOrOpenNotebookLMTab();
+    await chrome.tabs.update(tab.id, { active: true });
+    await chrome.windows.update(tab.windowId, { focused: true });
+    const account = await getAccount();
+    return { success: true, ...account };
+  } catch (e) {
+    return { success: false, error: e.message };
+  }
 }
 
 // ─── NotebookLM Tab Management ────────────────────────────────────────────
